@@ -133,3 +133,120 @@
   // Event handler      -> Element with the listener (regular function).
   // Arrow function     -> Inherits `this` from its lexical scope.
 }
+
+// =================================================================
+//                 Function Borrowing & Explicit Binding
+// =================================================================
+
+// Function borrowing allows an object to use a method belonging to another object without duplicating the method.
+// Explicit binding allows us to control what `this` refers to.
+
+{
+  // =================================================================
+  //                         1. Function Borrowing
+  // =================================================================
+
+  const person1 = {
+    name: "Alex",
+
+    introduce() {
+      console.log(`Hi, I'm ${this.name}`);
+    }
+  };
+
+  const person2 = {
+    name: "John"
+  };
+
+  // Borrowing person1's method and executing it with person2 as `this`.
+
+  person1.introduce.call(person2);
+
+  // Output: "Hi, I'm John"
+
+  // The method belongs to person1, but `this` refers to person2.
+
+
+  // =================================================================
+  //                         2. Explicit Binding
+  // =================================================================
+
+  // Explicit binding allows us to manually define the `this` value when calling a regular function.
+
+  function introduce(greeting, punctuation) {
+    console.log(`${greeting}, ${this.name}${punctuation}`);
+  }
+
+  const user = { name: "Alex" };
+
+
+  // -----------------------------------------------------------------
+  //                         call()
+  // -----------------------------------------------------------------
+
+  // Executes the function immediately.
+  // Arguments are passed individually.
+
+  introduce.call(user, "Hello", "!");
+
+  // Output: "Hello, Alex!"
+
+
+  // -----------------------------------------------------------------
+  //                         apply()
+  // -----------------------------------------------------------------
+
+  // Executes the function immediately.
+  // Arguments are passed as an array (or array-like object).
+
+  introduce.apply(user, ["Hi", "."]);
+
+  // Output: "Hi, Alex."
+
+
+  // -----------------------------------------------------------------
+  //                         bind()
+  // -----------------------------------------------------------------
+
+  // Returns a new function with a permanently assigned `this`.
+  // It does NOT execute the function immediately.
+  // It can also pre-fill function arguments (partial application).
+
+  const sayHey = introduce.bind(user, "Hey");
+
+  sayHey("!");
+
+  // Output: "Hey, Alex!"
+
+  // `this` is bound to user.
+  // "Hey" is pre-filled as the first argument.
+  // "!" is supplied when the new function is called.
+
+  // We can also pre-fill all arguments:
+
+  const sayHello = introduce.bind(user, "Hello", "!");
+
+  sayHello();
+
+  // Output: "Hello, Alex!"
+
+
+  // =================================================================
+  //                         Quick Comparison
+  // =================================================================
+
+  // call()  -> Executes immediately; arguments passed individually.
+  // apply() -> Executes immediately; arguments passed as an array.
+  // bind()  -> Returns a new function; can pre-fill arguments.
+
+
+  // =================================================================
+  //                         Key Takeaways
+  // =================================================================
+
+  // 1. A borrowed method can operate on a different object.
+  // 2. `call()` and `apply()` execute functions immediately.
+  // 3. `bind()` creates a new function for later execution.
+  // 4. `bind()` can set `this` and pre-fill arguments.
+  // 5. These methods are useful for controlling function context.
+}
