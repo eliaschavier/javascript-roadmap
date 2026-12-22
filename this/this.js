@@ -1,115 +1,135 @@
+// =================================================================
+//                         'this' Keyword
+// =================================================================
+// `this` refers to the object associated with the current function execution. 
+// Its value depends on how the function is called, except in arrow functions, which inherit it from their scope.
 
 {
   // =================================================================
-  //                    Using the this Keyword
+  //                         1. In a Method
   // =================================================================
 
-  // "this" refers to the context in which a function is called.
-  // Its value depends on how the function is invoked.
+  // When a function is called as an object method, `this` refers to the object that calls the method.
 
-
-  // ================================
-  //            In a Method
-  // ================================
-
-  // When a method is called through an object,
-  // "this" refers to the object immediately before the method.
-
-  const person = {
+  const user = {
     name: "Alex",
-
-    introduce() {
+    greet() {
       console.log(this.name);
     }
   };
 
-  person.introduce(); // "Alex"
+  user.greet(); // "Alex"
 
-  // The same method can be used by different objects.
-  // "this" refers to the object that calls the method.
+  // `this` refers to the object before the dot (`user`).
 
-  const person2 = {
-    name: "Mary",
-    introduce: person.introduce
-  };
+  // =================================================================
+  //                         2. In a Function
+  // =================================================================
 
-  person2.introduce(); // "Mary"
-
-  // Nested objects:
-  // "this" refers to the object directly calling the method.
-
-  const account = {
-    owner: "Elias",
-
-    details: {
-      owner: "John",
-
-      showOwner() {
-        console.log(this.owner);
-      }
-    }
-  };
-
-  account.details.showOwner(); // "John"
-
-
-  // ================================
-  //           In a Function
-  // ================================
-
-  // When a regular function is called independently,
-  // "this" depends on Strict Mode.
-
-  // Without Strict Mode:
-  // "this" refers to the global object (window in browsers).
+  // In regular functions, `this` depends on how the function is called.
 
   function showThis() {
     console.log(this);
   }
 
-  showThis(); // window (browser, non-strict mode)
+  // Non-strict mode: `this` refers to the global object.
+  // Strict mode: `this` is undefined.
 
-  // With Strict Mode:
-  // "this" is undefined when the function is called independently.
+  // Extracting a method and calling it independently loses its original object context.
 
-  "use strict";
-
-  function showName() {
-    console.log(this);
-  }
-
-  showName(); // undefined
-
-  // Accessing a property on undefined throws a TypeError.
-
-  function getName() {
-    console.log(this.name);
-  }
-
-  getName(); // TypeError in strict mode
-
-
-  // ================================
-  //        Method vs. Function
-  // ================================
-
-  const user = {
-    name: "Sarah",
-
+  const person = {
+    name: "John",
     getName() {
       return this.name;
     }
   };
 
-  // Called through the object: "this" refers to user.
-  user.getName(); // "Sarah"
+  const getName = person.getName;
 
-  // Extracting the method removes its original receiver.
-  const getUserName = user.getName;
+  // getName(); // TypeError in strict mode because `this` is undefined.
 
-  getUserName(); // TypeError in strict mode
+  // `bind()` creates a new function with a permanently assigned `this`.
 
-  // Important:
-  // "this" depends on how a regular function is called,
-  // not where it was originally defined or stored.
+  const boundGetName = person.getName.bind(person);
+
+  console.log(boundGetName()); // "John"
+
+
+  // =================================================================
+  //                         3. Using It Alone
+  // =================================================================
+
+  // In a classic browser script, top-level `this` refers to `window`.
+
+  console.log(this === window); // true (classic browser script)
+
+  // In an ES module, top-level `this` is undefined.
+
+  // Modules automatically use strict mode.
+
+
+  // =================================================================
+  //                         4. In Event Handlers
+  // =================================================================
+
+  // In a regular event handler, `this` refers to the element to which the event listener is attached.
+
+  const button = document.querySelector("button");
+
+  button.addEventListener("click", function (event) {
+    console.log(this); // The button element
+    console.log(this === event.currentTarget); // true
+  });
+
+  // `event.target`: the element where the event originated.
+  // `event.currentTarget`: the element with the active listener.
+
+  // Arrow event handlers do not bind `this` to the element.
+
+
+  // =================================================================
+  //                         5. In Arrow Functions
+  // =================================================================
+
+  // Arrow functions do not have their own `this`.
+  // They inherit it from the surrounding lexical scope.
+
+  const account = {
+    owner: "John",
+
+    showOwner() {
+      const show = () => {
+        console.log(this.owner);
+      };
+
+      show();
+    }
+  };
+
+  account.showOwner(); // "John"
+
+  // The arrow function inherits `this` from showOwner().
+
+  // An arrow function used directly as an object method does not receive the object as its `this`.
+
+  const anotherAccount = {
+    owner: "Mary",
+    showOwner: () => {
+      console.log(this.owner); // Not "Mary"
+    }
+  };
+
+  anotherAccount.showOwner();
+
+
+  // =================================================================
+  //                         Quick Summary
+  // =================================================================
+
+  // Method             -> Object calling the method.
+  // Regular function   -> Depends on how it is called.
+  // Used alone         -> window (classic browser script),
+  //                       undefined (ES module).
+  // Event handler      -> Element with the listener (regular function).
+  // Arrow function     -> Inherits `this` from its lexical scope.
 }
